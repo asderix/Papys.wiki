@@ -13,10 +13,10 @@ with KcOIDCFactory() as oidc:
         oidc.realm = "your-realm"
         oidc.app_redirect_url = "http://example.com/where-your-app-is"
 
-oicd_guard = oidc.get_route_guard_hook()
+oidc_guard = oidc.get_route_guard_hook()
 
 # Use the guard in your route to protect:
-protected_route = R("/protected", oicd_guard) >> [
+protected_route = R("/protected", oidc_guard) >> [
     (GET, YourActionHere("My action"))
 ]
 ```
