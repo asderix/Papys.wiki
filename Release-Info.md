@@ -1,5 +1,9 @@
 # Release information
-## 0.2.0 - Coming soon
+## 0.3.0 - Coming soon
+* New hook to enable fine-grained authorization for users authenticated with Keycloak OIDC. For specific users and groups.
+* New hook to add path variables directly to a request body as an attribute.
+
+## 0.2.0 - 2004/06/21
 * Improvement of the JSON validators so that the completely error message is no longer automatically returned. New parameter of the classes: JsonReqValidatorAction and JsonRespValidatorAction: return_full_error. Default is False.
 * Add new functionalities to handle cookies in an easy way. New methods to Response class for adding and removing cookies.
 * The global configuration is now available in the Request object: global_config attribute.
