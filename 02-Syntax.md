@@ -179,6 +179,40 @@ You recognize: We have only defined the endpoints for the documents once. We the
 Let's get back to the generic implementation of “document”. You remember: save_document(owner_type, owner_id, document). How does the POST action know what the owner_type and owner_id are? This is different in the path. In the case of GET /api/customer/{customer_id}/document/{doc_id}, the owner_type is = “customer” and the “owner_id” = {customer_id}. In the other examples, as already mentioned, it is different. This is where the hooks come into play.
 
 ## Hooks
+Hooks refer to a route and apply accordingly to all actions of this route. Important: Hooks also apply to all sub-routes. Hooks are always executed before the action. The signature is almost identical to an action. They receive the request and response as parameters and return the true/false, status and request and response as a tuple. True means that the action process continues as normal. If false, the process is aborted and the response is sent to the client. Hooks can therefore be used to easily solve tasks centrally. Let's take a look at our example with the document path. We need a function that performs a mapping. There is a standard hook for this, ParaMapHook. You can pass a mapping of the path variables to this hook. You can overwrite values of path variables, assign existing values to new variable names or assign new values to a variable as a string. We need an ID and a type for our document path. The following code example shows how easy it is to implement such a mapping with a hook:
+
+```python
+import papys.core as papys
+import papys.server as dev_server
+from papys.route import PRoute as R
+from papys.actions.core import PAction as A
+from papys.http_methods import GET
+from papys.hooks import ParaMapHook
+
+
+def variable_test(req, resp):
+    resp.to_convert = {
+        "objectId": req.path_variables.get("id_for_doc", ""),
+        "objectType": req.path_variables.get("type_for_doc", ""),
+    }
+    return 200, req, resp
+
+
+path_variable_map = {"id_for_doc": "{customer_id}", "type_for_doc": "customer"}
+
+doc_route = R("/document") >> [(GET, A("Variable-Test", variable_test))]
+
+route = R("/customer/{customer_id}", ParaMapHook(path_variable_map)) | doc_route
+
+papys.add_route(route)
+
+dev_server.run()
+```
+We can therefore define a hook in the parent route, /customer/{customer_id}, which writes the relevant information to the path variables. The logic of the sub-route can now only ever query the two fixed values: "id_for_doc" and "type_for_doc". The logic of the sub-route does not need to know where exactly in the path it has been called and what the path variables are called. This means that the "documents" sub-route can be implemented generically in conjunction with a mapping hook and reused as required.
+\
+\
+You need more than one hook for a path? Now worry you can chain them also: Hook1 >> Hook2
+
 ## Request object
 ## Response object
 ## Path cache
