@@ -1,5 +1,3 @@
-# Rest-API as DAG
-Tbd.
 # Syntax & components
 ## Route
 ## Action
