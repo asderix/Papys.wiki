@@ -1,7 +1,6 @@
 # Release information
 ## 0.3.0 - Coming soon
-* New hook to enable fine-grained authorization for users authenticated with Keycloak OIDC. For specific users and groups.
-* New hook to add path variables directly to a request body as an attribute.
+* New hook to enable fine-grained authorization for users authenticated with Keycloak OIDC. For specific groups.
 
 ## 0.2.0 - 2024/06/21
 * Improvement of the JSON validators so that the completely error message is no longer automatically returned. New parameter of the classes: JsonReqValidatorAction and JsonRespValidatorAction: return_full_error. Default is False.
