@@ -1,3 +1,14 @@
-# Coming soon
-## Rest-API as DAG
-![image](https://papys.asderix.com/img/papys_doku_process_1.png)
+# Rest-API as DAG
+Tbd.
+# Syntax & components
+## Route
+## Action
+## Deciding which node
+## Basic example
+## Basic example extended
+## Reusability
+## Hooks
+## Request object
+## Response object
+## Path cache
+## Logger 
