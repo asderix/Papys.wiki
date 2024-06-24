@@ -42,7 +42,7 @@ Now you can open the browser and display the following URL:
 http://localhost:8000/hello
 \
 \
-That is all. Congratulations, you have created your first Papys application!
+**That is all. Congratulations, you have created your first Papys application!**
 
 # Use in production
 The way shown above to run the application is only recommended for testing and development purposes. Papys is a WSGI compatible library and should always be executed with a WSGI server intended for production. Known such servers are Gunicorn or uWSGI. The execution with such a server is very simple. Our hello world application looks like this:
