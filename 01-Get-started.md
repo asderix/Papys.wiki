@@ -45,7 +45,7 @@ http://localhost:8000/hello
 **That is all. Congratulations, you have created your first Papys application!**
 
 # Use in production
-The way shown above to run the application is only recommended for testing and development purposes. Papys is a WSGI compatible library and should always be executed with a WSGI server intended for production. Known such servers are Gunicorn or uWSGI. The execution with such a server is very simple. Our hello world application looks like this:
+The way shown above to run the application is only recommended for testing and development purposes. Papys is a WSGI compatible library and should always be executed with a WSGI server intended for production. Known such servers are [Gunicorn](https://gunicorn.org/) or [uWSGI](https://uwsgi-docs.readthedocs.io/en/latest/). The execution with such a server is very simple. Our hello world application looks like this:
 
 ```python
 import papys.core as papys
