@@ -26,10 +26,8 @@ route = R("/hello") >> [(GET, JsonA("Greet", {"message": "Hello world!"}))]
 
 papys.add_route(route)
 
-
 def test_app(env, func):
     return papys.app(env, func)
-
 
 dev_server.run(test_app)
 ```
