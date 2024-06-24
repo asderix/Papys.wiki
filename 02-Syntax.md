@@ -60,12 +60,124 @@ Let's have a look at a basic example with a given DAG:
 ![image](https://papys.asderix.com/img/papys_doku_process_2.png)
 \
 We can implement this DAG as follows:
-\
+
 ```python
-Tbd.
+import papys.core as papys
+import papys.server as dev_server
+from papys.route import PRoute as R
+from papys.actions.statics import StaticJsonAction as JsonA
+from papys.actions.schema_validators import JsonRespValidatorAction as JsonValidator
+from papys.actions.error_handlers import ErrorAction
+from papys.http_methods import GET
+
+
+json_schema = {
+    "type": "object",
+    "properties": {
+        "message": {"type": "string"},
+        "number": {"type": "integer"},
+    },
+    "required": ["message"],
+}
+
+route = R("/document") >> [
+    (
+        GET,
+        JsonA("Read Data", {"message": "Just an example"})
+        >> [
+            (
+                200,
+                JsonValidator("Validate JSON", json_schema)
+                >> [(500, ErrorAction("Handle Validation Error"))],
+            ),
+            (500, ErrorAction("Handle Error")),
+        ],
+    )
+]
+
+papys.add_route(route)
+
+dev_server.run()
 ```
+\
+As you can see, the nesting of actions along a DAG is very intuitive.
 
 ## Reusability
+Reusability is an important component of Papys. Not all API frameworks offer the option of reusing (sub-) routes. Imagine the following scenario: You have customers, suppliers and products. All have their endpoints and all offer the ability to store and retrieve documents:
+
+* /api/customer/{customer_id}/document/{id}
+* /api/supplier/{supplier_id}/document/{id}
+* /api/product/{product_id}/document/{id}
+
+In your internal functions, you will implement the logic for saving and retrieving documents generically and therefore only once. Something like: save_document(owner_type, owner_id, document). It makes no sense to create 3 different tables for documents in a database and in a NoSQL database it also makes little sense to create 3 different sub-schemas for documents. Right? And it is just as unnecessary to implement the function 3 times in an API. Even if 95 % of it is just copy&pase boilerplate code. The following example shows how you can define the sub-route for “documents” once and then reuse it several times. We implement the following 9 endpoints:
+
+* GET /api/customer/{customer_id}/document
+* POST /api/customer/{customer_id}/document
+* GET /api/customer/{customer_id}/document/{id}
+* GET /api/supplier/{customer_id}/document
+* POST /api/supplier/{customer_id}/document
+* GET /api/supplier/{customer_id}/document/{id}
+* GET /api/product/{customer_id}/document
+* POST /api/product/{customer_id}/document
+* GET /api/product/{customer_id}/document/{id}
+
+Of course, it would probably still need PUT and DELETE, so we will take the liberty of leaving them out here. That's our code for this 9 endpoints:
+
+```python
+import papys.core as papys
+import papys.server as dev_server
+from papys.route import PRoute as R
+from papys.actions.core import PAction as A
+from papys.actions.statics import StaticJsonAction as JsonA
+from papys.http_methods import GET, POST
+
+
+json_schema = {
+    "type": "object",
+    "properties": {
+        "message": {"type": "string"},
+        "number": {"type": "integer"},
+    },
+    "required": ["message"],
+}
+
+doc_route = R("/document") >> [
+    (
+        GET,
+        JsonA(
+            "Read Documents", {"message": "GET /document: Not implemented!"}
+        ),  # >> Add more steps ...
+    ),
+    (
+        POST,
+        JsonA(
+            "Save Document", {"message": "POST /document: Not implemented!"}
+        ),  # >> Add more steps ...
+    ),
+] | R("/{doc_id}") >> [
+    (
+        GET,
+        JsonA(
+            "Read Document", {"message": "GET /document/{doc_id}: Not implemented!"}
+        ),  # >> Add more steps ...
+    )
+]
+
+customer_route = R("/customer/{customer_id}") | doc_route
+supplier_route = R("/supplier/{supplier_id}") | doc_route
+product_route = R("/product/{product_id}") | doc_route
+
+api_route = R("/api") | customer_route | supplier_route | product_route
+
+papys.add_route(api_route)
+
+dev_server.run()
+```
+You recognize: We have only defined the endpoints for the documents once. We then added these defined routes for the documents to the endpoints of "customer", "supplier" and "products". Last but not least, we added them to the "api" route. This makes it easy to reuse defined routes.
+\
+\
+Let's get back to the generic implementation of “document”. You remember: save_document(owner_type, owner_id, document). How does the POST action know what the owner_type and owner_id are? This is different in the path. In the case of GET /api/customer/{customer_id}/document/{doc_id}, the owner_type is = “customer” and the “owner_id” = {customer_id}. In the other examples, as already mentioned, it is different. This is where the hooks come into play.
+
 ## Hooks
 ## Request object
 ## Response object
