@@ -213,6 +213,57 @@ We can therefore define a hook in the parent route, /customer/{customer_id}, whi
 \
 You need more than one hook for a path? Now worry you can chain them also: Hook1 >> Hook2
 
+### Initialize and finalize hooks
+We can define hooks not only for routes. We also have the option of defining a hook at the very beginning and at the very end. At the very beginning means before a route is called. We even have the option of changing the path. And at the very end means after the route has been completed. This is where we can decide on central final checks and clean-up work. Here is a concrete example. We also take the opportunity to show how a hook, analogous to an action, can be implemented both as a function and as a separate class. And while we're at it, functions can of course also be written in lambda syntax. Of course, these hooks can also be combined to use several if required: Hook1 >> Hook2:
+
+```python
+import papys.core as papys
+import papys.server as dev_server
+from papys.route import PRoute as R
+from papys.actions.core import PAction as A
+from papys.hooks import PHook, FunctionHook
+from papys.request_response import Request, Response
+from papys.http_methods import GET
+
+
+route = R("/hook") >> [(GET, A("Do nothing", lambda req, resp: (200, req, resp)))]
+
+papys.add_route(route)
+
+
+class InitializeHook(PHook):
+    def __init__(self):
+        super().__init__()
+
+    def process_hook(
+        self, req: Request, resp: Response
+    ) -> papys.Tuple[bool, int, Request, Response]:
+        resp.to_convert = {"message": "Init-Hook"}
+        # req.path = "/some-path" -> Only here (init hook) you can change the path.
+        # return False, 200, req, resp -> Would cancel the process.
+        return True, 200, req, resp
+
+
+def finalize(req, resp: Response):
+    resp.to_convert["message2"] = "Finalize-Hook"
+    # True or False doesn't matter here.
+    # Only the status code and the response are relevant.
+    # You can still change all the properties of the response here.
+    # resp.reset_content() -> This could, for example, ensure that no content is sent to the client.
+    return True, resp.status_code, req, resp
+
+
+# Set hook via a own class:
+papys.set_initialize_hook(InitializeHook())
+
+# Set hook via a function:
+papys.set_finalize_hook(FunctionHook(finalize))
+
+
+dev_server.run()
+```
+
+
 ## Request object
 ## Response object
 ## Path cache
