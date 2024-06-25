@@ -294,3 +294,6 @@ import papys.core as papys
 papys.set_logger(yourLogger)
 ```
 This is then also always made available in the request. Make sure you have all method implemented from papys.utils.PLogger.
+\
+\
+Why does the standard logger only log to the console? Papys was developed with cloud native in mind. Hyperscalers such as AWS or Google offer out-of-the-box mechanisms with CloudWatch or Cloud Logging to transfer the console's output to a central log repository. Especially in the environment of serverless applications, it is not expedient to manage log files "locally". It was therefore decided not to implement a logger that manages its own log files.
