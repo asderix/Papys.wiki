@@ -263,8 +263,34 @@ papys.set_finalize_hook(FunctionHook(finalize))
 dev_server.run()
 ```
 
-
 ## Request object
+The Request class contains all available information from the client's request and additionally generated information. You receive the current object of Request as a parameter of each function of an action or a hook. You can make changes to it and must return it as a return value at the end.
+```python
+def compatible_function(req: Request, resp) -> Tuple[int, Request, Response]:
+    return 200, req, resp
+```
+
+You will find details on individual information and methods of this central class in separate chapters of this documentation.
+                          
 ## Response object
+The Response class is the brother of Request and contains all the information that is sent back to the client at the end. You receive the current object of Response as a parameter of each function of an action or a hook. You can make changes to it and must return it as a return value at the end.
+```python
+def compatible_function(req, resp: Response) -> Tuple[int, Request, Response]:
+    return 200, req, resp
+```
+
+You will find details on individual information and methods of this central class in separate chapters of this documentation.
 ## Path cache
+The resolution of the path to the correct graph is stored in an internal cache. This means that this calculation does not have to be repeated every time an identical path is called up. It is important to understand that only the graph itself is cached. The result itself is not saved and must be recalculated each time. It is therefore really only a matter of speeding up the evaluation of the path with its variables. You have the option of configuring how many paths are to be cached. The default is 100,000, but you can also implement and use a completely separate cache if you have a better mechanism. Use set_path_cache to set an own implementation or to use de default one with an other number of max path to store:
+```python
+import papys.core as papys
+papys.set_path_cache(PathCache(100))
+```
+
 ## Logger 
+There is an integrated logger. This is included with every request as a reference. Request.logger. This logger logs structured in JSON format on the console. You have the option of implementing your own logger. You can assign this as follows:
+```python
+import papys.core as papys
+papys.set_logger(yourLogger)
+```
+This is then also always made available in the request. Make sure you have all method implemented from papys.utils.PLogger.
