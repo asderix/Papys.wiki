@@ -297,3 +297,15 @@ This is then also always made available in the request. Make sure you have all m
 \
 \
 Why does the standard logger only log to the console? Papys was developed with cloud native in mind. Hyperscalers such as AWS or Google offer out-of-the-box mechanisms with CloudWatch or Cloud Logging to transfer the console's output to a central log repository. Especially in the environment of serverless applications, it is not expedient to manage log files "locally". It was therefore decided not to implement a logger that manages its own log files.
+\
+\
+You can use the integrated logger, or your own if it has been configured, directly from the request in your own functions or methods of classes. Here is an example:
+```python
+from papys.request_response import Request
+
+
+def log_demo(req: Request, resp):
+    req.logger.log_error("Your error message.", "your stack here ...", 1, req)
+    return 200, req, resp
+```
+The logNo parameter is only a reference number for you and is optional. If you assign it uniquely in the code, you will know directly from where in the code the log entry originates based on this number. If you pass Request as an optional parameter, the process number is also logged. This allows you to assign different log entries to the same client call (request).
