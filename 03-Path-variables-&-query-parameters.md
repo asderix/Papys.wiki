@@ -1,1 +1,4 @@
-# Coming soon
+# Path variables
+
+
+# Query parameters
