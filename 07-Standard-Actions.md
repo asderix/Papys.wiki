@@ -1,17 +1,121 @@
 # Introduction
+An action is a class that implements a defined process method. You can implement your own such classes and this is useful for certain tasks. For general recurring tasks, Papys provides standard actions that can be used easily and in many cases configuratively.
 
 ## PAction
+PAction is the base class that you can derive. You can also use this class directly with a function. The constructor accepts a function. This allows you to define your own action without having to implement an entire class. It is often sufficient to implement the business logic in a function:
+
+```python
+import papys.core as papys
+from papys.route import PRoute as R
+from papys.actions.core import PAction as A
+from papys.request_response import Request, Response
+from papys.http_methods import GET
+import papys.server as dev_server
+
+
+def my_business_logic(req: Request, resp: Response):
+    # Your business logic code here ...
+    return 200, req, resp
+
+
+route = R("/") >> [(GET, A("My business logic", my_business_logic))]
+
+papys.add_route(route)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
+
+```
 
 ## RedirectAction
+RedirectAction does what the name suggests. It sends the client a redirect instruction. The constructor takes the URL that is to be sent to the client as a redirect. By default, the redirect is sent with an http status code 302. However, you can define a different code via optional parameters. ![MDN doc](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status#redirection_messages). You can also specify which status code should be returned in the event of an error. The default is 500.
+
+```python
+import papys.core as papys
+from papys.route import PRoute as R
+from papys.actions.flows import RedirectAction
+from papys.http_methods import GET
+import papys.server as dev_server
+
+# Remark: The example.com URL doesn't work. Yout get 404 or 500.
+# But you see that the redirect to this URL works.
+
+route1 = R("/302") >> [
+    (GET, RedirectAction("302 redirection", "https://example.com/302"))
+]
+route2 = R("/307") >> [
+    (GET, RedirectAction("307 temporary redirection", "https://example.com/307", 307))
+]
+route3 = R("/301") >> [
+    (
+        GET,
+        RedirectAction(
+            "301 moved permanently", "https://example.com/301", 301, {"error": 404}
+        ),
+    )
+]
+
+route4 = R("/302/err404") >> [
+    (
+        GET,
+        RedirectAction(
+            "302 redirection with error 404",
+            "https://example.com/302/err404",
+            status_codes={"error": 404},
+        ),
+    )
+]
+
+papys.add_route(route1)
+papys.add_route(route2)
+papys.add_route(route3)
+papys.add_route(route4)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
+
+```
 
 ## JsonRespValidatorAction
 
+```python
+
+```
+
 ## JsonReqValidatorAction
+
+```python
+
+```
 
 ## StaticJsonAction
 
+```python
+
+```
+
 ## ErrorAction
+
+```python
+
+```
 
 ## PostBounceAction
 
+```python
+
+```
+
 ## DummyAction
+
+```python
+
+```
