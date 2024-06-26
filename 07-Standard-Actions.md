@@ -85,8 +85,63 @@ dev_server.run(test_app)
 ```
 
 ## JsonRespValidatorAction
+A JSON schema can be passed to the constructor of JsonRespValidatorAction. The action validates the body of the response against the JSON schema. The body of the response is determined by the response object as follows: If the Response.to_convert property is present, it is validated against to_convert. If to_convert is not present, it is validated against the Respsone.json property.
 
 ```python
+import papys.core as papys
+from papys.route import PRoute as R
+from papys.actions.statics import StaticJsonAction as JsonA
+from papys.actions.schema_validators import JsonRespValidatorAction as RespV
+from papys.actions.error_handlers import ErrorAction
+from papys.http_methods import GET
+import papys.server as dev_server
+
+
+my_json_schema = {
+    "type": "object",
+    "properties": {
+        "name": {"type": "string"},
+        "email": {"type": "string"},
+    },
+    "required": ["name"],
+    "additionalProperties": False,
+}
+
+route1 = R("/validate-true") >> [
+    (
+        GET,
+        JsonA("Set a correct body", {"name": "John Doe", "email": "john@example.com"})
+        >> [(200, RespV("Validate response", my_json_schema))],
+    )
+]
+
+route2 = R("/validate-false") >> [
+    (
+        GET,
+        JsonA(
+            "Set an incorrect body",
+            {"username": "John Doe", "email": "john@example.com"},
+        )
+        >> [
+            (
+                200,
+                RespV("Validate response", my_json_schema)
+                >> [(500, ErrorAction("Handle schema error"))],
+            )
+        ],
+    )
+]
+
+
+papys.add_route(route1)
+papys.add_route(route2)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
 
 ```
 
