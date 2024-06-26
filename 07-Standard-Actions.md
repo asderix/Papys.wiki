@@ -146,8 +146,67 @@ dev_server.run(test_app)
 ```
 
 ## JsonReqValidatorAction
+A JSON schema can be passed to the constructor of JsonReqValidatorAction. The action validates the body of the request against the JSON schema. The body of the request from Request.body_json property.
 
 ```python
+import papys.core as papys
+from papys.route import PRoute as R
+from papys.actions.statics import StaticJsonAction as JsonA
+from papys.actions.schema_validators import JsonReqValidatorAction as ReqV
+from papys.actions.mocks import PostBounceAction as PostBounce
+from papys.actions.error_handlers import ErrorAction
+from papys.http_methods import POST
+import papys.server as dev_server
+
+
+my_json_schema = {
+    "type": "object",
+    "properties": {
+        "name": {"type": "string"},
+        "email": {"type": "string"},
+    },
+    "required": ["name"],
+    "additionalProperties": False,
+}
+
+""" Valid post request:
+
+curl --location 'http://localhost:8000/validate-input' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "name": "John Doe",
+    "email": "john@example.com"
+}'
+
+Invalid post request:
+
+curl --location 'http://localhost:8000/validate-input' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "username": "John Doe",
+    "email": "john@example.com"
+}' """
+
+route = R("/validate-input") >> [
+    (
+        POST,
+        ReqV("Validate input", my_json_schema)
+        >> [
+            (200, PostBounce("Valid, just return the post body")),
+            (500, ErrorAction("Invalid, handle validation error")),
+        ],
+    )
+]
+
+
+papys.add_route(route)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
 
 ```
 
