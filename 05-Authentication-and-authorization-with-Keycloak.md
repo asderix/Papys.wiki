@@ -1,7 +1,18 @@
-# OIDC with Keycloak
+# OpenID Connect (OIDC) with Keycloak
 Tbd.
-## Authentication
 
-## Authorization
+## Authorization Code Flow (human)
 
+### Prerequisites
 
+### Authentication
+
+### Authorization
+
+## Client Credential Flow (machine to machine)
+
+### Prerequisites
+
+### Authentication
+
+### Authorization
