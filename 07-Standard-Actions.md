@@ -317,7 +317,25 @@ dev_server.run(test_app)
 ```
 
 ## DummyAction
+As you might expect, DummyAction does nothing. This action simply passes on the request and response unchanged, with the status code 200. It is mainly used as a placeholder if a necessary logic has not yet been implemented and the flow is to be tested as an intermediate result.
 
 ```python
+import papys.core as papys
+from papys.route import PRoute as R
+from papys.actions.mocks import DummyAction
+from papys.http_methods import GET
+import papys.server as dev_server
+
+
+route = R("/dummy-action") >> [(GET, DummyAction("Do nothing"))]
+
+papys.add_route(route)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
 
 ```
