@@ -1,1 +1,21 @@
-# Coming soon
+# Response class
+The respsone object is created for each client request and transferred to the action and hook function as a parameter and also expected back again. It is used to store all the necessary information that is to be sent back to the client. In addition to the necessary properties, it also offers 2-3 auxiliary methods. The properties are:
+
+* status_code
+* content_type
+* json
+* to_convert
+* is_error
+* error
+* headers
+* cookies
+
+Useful methods are:
+
+* set_header
+* add_cookie
+* create_cookie_attribute
+* remove_cookie_from_client
+* reset_content
+
+The most important of these properties and methods are described in detail elsewhere.
