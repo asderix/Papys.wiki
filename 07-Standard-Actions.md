@@ -293,8 +293,26 @@ dev_server.run(test_app)
 ```
 
 ## PostBounceAction
+PostBounceAction does what the name suggests. This action simply returns the body content of a post/put request 1:1 as a response. This action is only used for test purposes to test a flow or to have a testable intermediate status if not all logic of a DAG has been implemented yet.
 
 ```python
+import papys.core as papys
+from papys.route import PRoute as R
+from papys.actions.mocks import PostBounceAction
+from papys.http_methods import POST
+import papys.server as dev_server
+
+
+route = R("/post-bounce") >> [(POST, PostBounceAction("Just return the posted body"))]
+
+papys.add_route(route)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
 
 ```
 
