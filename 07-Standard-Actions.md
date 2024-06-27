@@ -211,14 +211,84 @@ dev_server.run(test_app)
 ```
 
 ## StaticJsonAction
+The constructor of StaticJsonAction accepts a dict, which is saved 1:1 in the response. It is used for test purposes but can also be used productively if an endpoint is to return a static value.
 
 ```python
+import papys.core as papys
+from papys.route import PRoute as R
+from papys.actions.statics import StaticJsonAction
+from papys.http_methods import GET
+import papys.server as dev_server
+
+
+my_static_response = {
+    "code": "200",
+    "name": "Success",
+    "description": "Return if a GET request was successful.",
+}
+
+route = R("/static-json") >> [
+    (GET, StaticJsonAction("Return a static value", my_static_response))
+]
+
+
+papys.add_route(route)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
 
 ```
 
 ## ErrorAction
+To be able to classify the ErrorAction correctly, you need to take a brief look at the configuration options of Papys. There is the global setting: return_error500_body. With this setting, in the case of status code 500, the response body is overwritten with a JSON consisting of error code and error message. This can be used to prevent data from being accidentally sent to the client after an error 500 that should not be sent. However, there are also other errors than "server error" 500 and there are also scenarios for error 500 where you still want to send the response to the client. This is where the ErrorAction comes into play. This creates the same body as return_error500_body with error code and error message. However, this depends on whether Response.is_error = True. This means that it can be used independently of a status code. 
+Please note that ErrorAction returns a status code 500 by default. So if you are handling a different error, make sure that you give ErrorAction the correct error code via the second parameter. It is also important to know that Papys does not return a body for status codes 4xx for security reasons. With a status code 422, for example, the client does not receive a error JSON response:
 
 ```python
+import papys.core as papys
+from papys.route import PRoute as R
+from papys.actions.core import PAction as A
+from papys.actions.error_handlers import ErrorAction
+from papys.http_methods import GET
+from papys.request_response import Response
+import papys.server as dev_server
+
+
+def action_with_err(req, resp: Response):
+    resp.is_error = True
+    resp.error = "This is a 422 error as example."
+    return 422, req, resp
+
+
+# Default, ErrorAction returns a status code 500:
+route1 = R("/error-action-500") >> [
+    (
+        GET,
+        A("Produce an error", action_with_err) >> [(422, ErrorAction("Handle error"))],
+    )
+]
+
+# Client get no body in the response, http status code is set to 422:
+route2 = R("/error-action-422") >> [
+    (
+        GET,
+        A("Produce an error", action_with_err)
+        >> [(422, ErrorAction("Handle error", {"success": 200, "error": 422}))],
+    )
+]
+
+papys.add_route(route1)
+papys.add_route(route2)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
 
 ```
 
