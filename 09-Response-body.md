@@ -41,3 +41,47 @@ If json is available, Papys takes json. If json is not present, Papys takes to_c
 
 ## Recommendation
 Use to_convert if you can provide a compatible dict that can be converted to a JSON with json.dumps. If this is not possible, implement your own converter and supply json directly if the return value is a JSON. Only use customer_bytearray if the return value is not a JSON. Make sure that you set the correct content type with Response.content_type for the client in this case.
+
+```python
+import papys.core as papys
+from papys.route import PRoute as R
+from papys.actions.core import PAction as A
+from papys.request_response import Response
+from papys.http_methods import GET
+import papys.server as dev_server
+
+
+def use_json(req, resp: Response):
+    resp.json = '{ "name": "John Doe", "email": "john@example.com" }'
+    return 200, req, resp
+
+
+def use_to_convert(req, resp: Response):
+    resp.to_convert = {"name": "John Doe", "email": "john@example.com"}
+    return 200, req, resp
+
+
+def use_custom_bytearray(req, resp: Response):
+    resp.custom_bytearray = b"His name is John Doe, email is john@example.com"
+    resp.content_type = "text/plain"
+    return 200, req, resp
+
+
+route1 = R("/json") >> [(GET, A("json example", use_json))]
+route2 = R("/to_convert") >> [(GET, A("to_convert example", use_to_convert))]
+route3 = R("/custom_bytearray") >> [
+    (GET, A("custom_bytearray example", use_custom_bytearray))
+]
+
+papys.add_route(route1)
+papys.add_route(route2)
+papys.add_route(route3)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
+
+```
