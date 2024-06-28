@@ -106,6 +106,10 @@ def test_app(env, func):
 
 dev_server.run(test_app)
 ```
+### User information
+As soon as you protect a route with Papy's Keycloak implementation, you automatically have the Keycloak user information available in the request object. You can use this if you need to use the user ID or user name, etc.
+
+Code-Example
 
 ### Authorization
 
