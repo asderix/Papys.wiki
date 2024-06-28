@@ -62,7 +62,50 @@ The mapping of the settings to the information in Keycloak can be seen in the fo
 \
 ![KeycloakMapping](https://papys.asderix.com/img/Papys_Doku-OIDC-Flows-Auth-Flow-KcPropMapping.png)
 \
-You were told to test the example with the URL /login.
+You were told to test the example with the URL /login. Papys automatically creates three routes for the OIDC Flow:
+- /login
+- /logout
+- /callback
+
+You can also configure these default routes if you need others. In addition, you have the option to define whether Papys should automatically redirect to the login URL if a client is not logged in. This means that the client does not need to know the login path at all. Here is a complete example with all setting options:
+\
+```python
+import papys.core as papys
+import papys.server as dev_server
+from papys.route import PRoute as R
+from papys.actions.core import PAction as A
+from papys.actions.statics import StaticJsonAction as JsonA
+from papys.http_methods import GET
+from papys.security import KcOidcAcfFactory
+
+
+with KcOidcAcfFactory() as oidc:
+    oidc.server_host = "http://localhost:8000"
+    oidc.auth_url = "https://your-keycloak-host.com/auth/realms/"
+    oidc.client_id = "your-client-id"
+    oidc.client_secret = "your-long-secret"
+    oidc.realm = "your-realm"
+    oidc.app_redirect_url = "http://localhost:8000/protected"
+    oidc.callback_path = "/call-me-back"
+    oidc.login_path = "/log-me-in"
+    oidc.logout_path = "/log-me-out"
+    oidc.redirect_to_login = True
+
+oidc_guard = oidc.get_route_guard_hook()
+
+protected_route = R("/protected", oidc_guard) >> [
+    (GET, JsonA("Protected ressource", {"access": "granted!"}))
+]
+
+papys.add_route(protected_route)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
+```
 
 ### Authorization
 
