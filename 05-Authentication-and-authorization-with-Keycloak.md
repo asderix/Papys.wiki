@@ -18,6 +18,51 @@ Simplified flow diagram:
 You need an installed Keycloak realm, a client and at least one user (for testing).
 
 ### Authentication
+With Papys, you can protect any route in two steps via Keycloak and the Authorization Code Flow. First you parameterize the Keycloak settings and then you set the hook you have received in the routes you want to protect. That is all.
+\
+\
+Simple configuration example. Hint: Test it with the following URL (http://localhost:8000/login):
+\
+```python
+import papys.core as papys
+import papys.server as dev_server
+from papys.route import PRoute as R
+from papys.actions.core import PAction as A
+from papys.actions.statics import StaticJsonAction as JsonA
+from papys.http_methods import GET
+from papys.security import KcOidcAcfFactory
+
+
+with KcOidcAcfFactory() as oidc:
+    oidc.server_host = "http://localhost:8000"
+    oidc.auth_url = "https://your-keycloak-host.com/auth/realms/"
+    oidc.client_id = "your-client-id"
+    oidc.client_secret = "your-long-secret"
+    oidc.realm = "your-realm"
+    oidc.app_redirect_url = "http://localhost:8000/protected"
+
+oidc_guard = oidc.get_route_guard_hook()
+
+protected_route = R("/protected", oidc_guard) >> [
+    (GET, JsonA("Protected ressource", {"access": "granted!"}))
+]
+
+papys.add_route(protected_route)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
+
+```
+\
+The mapping of the settings to the information in Keycloak can be seen in the following illustration:
+\
+![KeycloakMapping](https://papys.asderix.com/img/Papys_Doku-OIDC-Flows-Auth-Flow-KcPropMapping.png)
+\
+You were told to test the example with the URL /login.
 
 ### Authorization
 
