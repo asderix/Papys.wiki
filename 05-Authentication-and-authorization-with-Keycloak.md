@@ -21,8 +21,11 @@ You need an installed Keycloak realm, a client and at least one user (for testin
 With Papys, you can protect any route in two steps via Keycloak and the Authorization Code Flow. First you parameterize the Keycloak settings and then you set the hook you have received in the routes you want to protect. That is all.
 \
 \
-Simple configuration example. Hint: Test it with the following URL (http://localhost:8000/login):
+Simple configuration example. Hint: Test it with the following URL (http://localhost:8000/login).
 \
+\
+**Important**: Do not write the credentials directly into the source code of the program. Store them securely outside and make this information accessible to the program via configuration. In the following example codes, these credentials are written directly into the code for clarity.
+
 ```python
 import papys.core as papys
 import papys.server as dev_server
