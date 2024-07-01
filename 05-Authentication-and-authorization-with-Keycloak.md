@@ -160,6 +160,71 @@ dev_server.run(test_app)
 **Important:** What attributes/information you have in the user_info property depends on your keycloak settings. You can use settings and your own mappings in Keycloak to define which information is returned in the user info endpoint.
 
 ### Authorization
+There are various use cases in which it is sufficient for a user to be authenticated. However, there are of course also use cases in which differentiated authorizations must be assigned to a user. The two classic groups are administrators and normal users. In Keycloak, you can simply create groups and assign users to groups. Papys provides a hook for integration into routes. This allows you to easily control access to routes and methods for groups. The functionality is very simple. You define whether the authorization is "allowing" or "blocking". If the authorization is permissive, only users who are in a defined group have access, the others do not. If the authorization is blocking, all users have access except those who are in one of the defined groups. As a rule, you will probably define "allowing" authorizations. You can then define a list of groups for each http method (GET, POST, PUT, DELETE). You can then simply link this defined hook with an authentication hook and use it for the route. Sounds more complicated than it is. A concrete example shows how easy it is:
+
+```python
+import papys.core as papys
+import papys.server as dev_server
+from papys.route import PRoute as R
+from papys.actions.core import PAction as A
+from papys.actions.statics import StaticJsonAction as JsonA
+from papys.http_methods import GET
+from papys.security import KcOidcAcfFactory
+from papys.request_response import Request, Response
+from papys.security_hooks import KcOidcAcfAuthorizationHook
+
+
+with KcOidcAcfFactory() as oidc:
+    oidc.server_host = "http://localhost:8000"
+    oidc.auth_url = "https://your-keycloak-host.com/auth/realms/"
+    oidc.client_id = "your-client-id"
+    oidc.client_secret = "your-long-secret"
+    oidc.realm = "your-realm"
+    oidc.app_redirect_url = "http://localhost:8000/protected"
+
+oidc_guard = oidc.get_route_guard_hook()
+
+auth_hook = KcOidcAcfAuthorizationHook()
+auth_hook.type = "allow"
+auth_hook.GET_groups = {"/normal-users"}
+
+oidc_guard >> auth_hook
+
+# Test with a user which is not member of the group "normal-users":
+protected_route = R("/protected", oidc.get_route_guard_hook()) >> [
+    (GET, JsonA("Protected Route", {"message": "Every authenticated user has access"}))
+]
+
+# Test with a user which is a member of the group "normal-users":
+auth_route = R("/auth", oidc_guard) >> [
+    (GET, JsonA("Authenticated Route", {"message": "Only authorized users has access"}))
+]
+
+# Test with no authentication:
+unprotected_route = R("/unprotected") >> [
+    (GET, JsonA("Unprocted Route", {"message": "Everyboy has access"}))
+]
+
+papys.add_route(protected_route)
+papys.add_route(auth_route)
+papys.add_route(unprotected_route)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
+
+```
+
+**Important**: Two requirements must be met for it to work:
+1. you must have parameterized in Keycloak that user groups are included in the user info. This is not the case by default.
+2. you must name the groups exactly as they are displayed in the Keycloak user info.
+\
+The group setting in Keycloak to display the user groups in the user info is done via custom mapping. The following illustration shows how you can make the settings:
+
+Bild
 
 ## Client Credential Flow (machine to machine)
 Coming soon.
