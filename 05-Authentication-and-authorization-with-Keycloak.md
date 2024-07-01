@@ -156,6 +156,8 @@ def test_app(env, func):
 dev_server.run(test_app)
 
 ```
+\
+**Important:** What attributes/information you have in the user_info property depends on your keycloak settings. You can use settings and your own mappings in Keycloak to define which information is returned in the user info endpoint.
 
 ### Authorization
 
