@@ -219,12 +219,35 @@ dev_server.run(test_app)
 ```
 
 **Important**: Two requirements must be met for it to work:
-1. you must have parameterized in Keycloak that user groups are included in the user info. This is not the case by default.
-2. you must name the groups exactly as they are displayed in the Keycloak user info.
+1. You must have parameterized in Keycloak that user groups are included in the user info. This is not the case by default.
+2. You must name the groups exactly as they are displayed in the Keycloak user info.
 \
 The group setting in Keycloak to display the user groups in the user info is done via custom mapping. The following illustration shows how you can make the settings:
 
-Bild
+![Image](https://papys.asderix.com/img/Papys_Doku-OIDC-Flows-Auth-Flow-kcUserGorupMapping.png)
+
+1. Go to Clients an there to the tab "Client scopes". Click to the first scope, starting with your realm name and ending with "-dedicated". Choose "Add mapper" and the option "By configuration" on the next screen.
+2. Choose "Group Membership".
+3. Set the "Token Claim Name" to "roles". This is the default value. You can configure the name of the attribute with: auth_hook.user_info_group_attribute_name = "roles-attribute-name" if you wish an other attribute name here.
+4. Make sure the option "Add to userinfo" is set to "On".
+
+Finally, you will find an example code sniped with all configuration options below:
+
+```python
+
+auth_hook = KcOidcAcfAuthorizationHook()
+auth_hook.type = "allow"
+# auth_hook.type = "deny"
+auth_hook.GET_groups = {"/read-users", "other-group"}
+auth_hook.POST_groups = {"/new-write-users"}
+auth_hook.PUT_groups = {"/update-write-users"}
+auth_hook.DELETE_groups = {"/delete-write-users"}
+auth_hook.user_info_group_attribute_name = "roles"
+# If true, a attribute with the 'sub' value is added to the request body
+auth_hook.add_user_sub_to_body = True
+# If auth_hook.add_user_sub_to_body is True, this is the attribute name. Default: user_id
+auth_hook.user_id_body_attribute_name = "id"
+```
 
 ## Client Credential Flow (machine to machine)
 Coming soon.
