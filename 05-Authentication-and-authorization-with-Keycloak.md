@@ -112,7 +112,50 @@ dev_server.run(test_app)
 ### User information
 As soon as you protect a route with Papy's Keycloak implementation, you automatically have the Keycloak user information available in the request object. You can use this if you need to use the user ID or user name, etc.
 
-Code-Example
+```python
+import papys.core as papys
+import papys.server as dev_server
+from papys.route import PRoute as R
+from papys.actions.core import PAction as A
+from papys.actions.statics import StaticJsonAction as JsonA
+from papys.http_methods import GET
+from papys.security import KcOidcAcfFactory
+from papys.request_response import Request, Response
+
+
+def use_user_info(req: Request, resp: Response):
+    user_info = req.user_info
+    resp.to_convert = {
+        "userId": user_info.get("sub", "unknown"),
+        "email": user_info.get("email", "unknown"),
+    }
+    return 200, req, resp
+
+
+with KcOidcAcfFactory() as oidc:
+    oidc.server_host = "http://localhost:8000"
+    oidc.auth_url = "https://your-keycloak-host.com/auth/realms/"
+    oidc.client_id = "your-client-id"
+    oidc.client_secret = "your-long-secret"
+    oidc.realm = "your-realm"
+    oidc.app_redirect_url = "http://localhost:8000/protected"
+
+oidc_guard = oidc.get_route_guard_hook()
+
+protected_route = R("/protected", oidc_guard) >> [
+    (GET, A("Show user info", use_user_info))
+]
+
+papys.add_route(protected_route)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
+
+```
 
 ### Authorization
 
