@@ -1,5 +1,5 @@
 # Release information
-## 0.4.0
+## 0.4.0 - Coming soon
 * Authorization: Client credential flow (M2M) for Keycloak adapter.
 * Include FunctionHook into PHook. Analog PAction.
 
