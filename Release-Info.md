@@ -1,6 +1,11 @@
 # Release information
-## 0.3.0 - Coming soon
+## 0.4.0
+* Authorization: Client credential flow (M2M) for Keycloak adapter.
+* Include FunctionHook into PHook. Analog PAction.
+
+## 0.3.0 - 2024/07/02
 * New hook to enable fine-grained authorization for users authenticated with Keycloak OIDC. For specific groups.
+* Many minor improvements and enhancements.
 
 ## 0.2.0 - 2024/06/21
 * Improvement of the JSON validators so that the completely error message is no longer automatically returned. New parameter of the classes: JsonReqValidatorAction and JsonRespValidatorAction: return_full_error. Default is False.
