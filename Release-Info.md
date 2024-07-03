@@ -2,7 +2,7 @@
 ## 0.4.0 - Coming soon
 * Authorization: Client Credential Flow (M2M) for Keycloak adapter.
 * New AnyOf-Hook. Allows to combine Hooks in a way that only one Hook must be successful.
-* New authorization_header property of Request class.
+* New authorization_header property and method get_bearer_token of Request class.
 
 ## 0.3.0 - 2024/07/02
 * New hook to enable fine-grained authorization for users authenticated with Keycloak OIDC. For specific groups.
