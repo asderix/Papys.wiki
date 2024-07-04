@@ -258,18 +258,68 @@ The Client Credential Flow (CCF) is very different from the Authentication Code 
 ### Prerequisites
 You need an installed Keycloak realm and a client.
 
-### Authentication
+### Authentication and authorization
 Tbd.
+
+```python
+import papys.core as papys
+import papys.server as dev_server
+from papys.route import PRoute as R
+from papys.actions.core import PAction as A
+from papys.actions.statics import StaticJsonAction as JsonA
+from papys.http_methods import GET
+from papys.security import KcOidcCcfFactory
+from papys.security_hooks import KcOidcAcfAuthorizationHook
+
+
+with KcOidcCcfFactory() as oidc:
+    oidc.auth_url = "https://lemur-8.cloud-iam.com/auth/realms/"
+    oidc.realm = "your-realm"
+    oidc.client_id = "your-client-id"
+    oidc.client_secret = "your-client-secret"
+
+oidc_guard = oidc.get_route_guard_hook()
+
+auth_hook = KcOidcAcfAuthorizationHook()
+auth_hook.type = "allow"
+auth_hook.GET_groups = {"/read-users", "/backoffice-users"}
+
+oidc_guard >> auth_hook
+
+# Test with a client which is not member of the group "/backoffice-users" oder "/read-users":
+protected_route = R("/protected", oidc.get_route_guard_hook()) >> [
+    (GET, JsonA("Protected Route", {"message": "Every authenticated user has access"}))
+]
+
+# Test with a client which is a member of the group "/backoffice-users" or not:
+auth_route = R("/auth", oidc_guard) >> [
+    (GET, JsonA("Authenticated Route", {"message": "Only authorized users has access"}))
+]
+
+# Test with no authentication:
+unprotected_route = R("/unprotected") >> [
+    (GET, JsonA("Unprocted Route", {"message": "Everyboy has access"}))
+]
+
+papys.add_route(protected_route)
+papys.add_route(auth_route)
+papys.add_route(unprotected_route)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
+
+```
 
 For this example to work, it is necessary that Keycloak is configured correctly. The following overview shows the necessary configuration:
 
 Tbd.
-\
+
 
 Explanations:
-Tbd.
-
-### Authorization
 Tbd.
 
 ## Mixed usage
