@@ -250,12 +250,29 @@ auth_hook.user_id_body_attribute_name = "id"
 ```
 
 ## Client Credential Flow (machine to machine)
-Coming soon.
-
 ### Introduction
+The Client Credential Flow (CCF) is very different from the Authentication Code Flow (ACF). The use of the CCF is based on the assumption that the client server is located in a secure environment and is informed of the necessary access information via secure channels. While in the ACF a user logs in via an application, which is called "client" in the OAuth context (don't let this confuse you, as a browser is sometimes also called a client in the ACF), in the CCF this "client" logs in directly. In the context of Keycloak, it should be mentioned at this point that Keycloak also creates a user for the CCF for the client. However, this is a purely technical type of implementation. In the OAuth sense, the client logs into the CCF and not a user. We will come back to this aspect briefly in the chapter on authorization. The simplified procedure is as follows: The client server sends the IdP (keycloak) a token request. To do this, it sends it the client-id and secret. The IdP then issues a token (JWT). This contains at least the access token. The client server now uses this access token (bearer token) to send requests to the actual backend (Papys application). This checks the validity of this token via IdP and responds to the client server. This token validation could also take place offline without a request to the IdP by validating the signature of the JWT with the public key used. This has advantages but also two major disadvantages, which is why Papys performs the validation with a request to Keycloak. The two disadvantages are: 1) The public key must be downloaded from Keycloak and made available to Papys. 2) and more importantly, a token can be revoked in Keycloak. This cannot be detected during an offline check and the token is valid for as long as the validity period in the token defines. It is important that the client server knows the authentication endpoint from the IdP itself. Papys does not provide this for security reasons. The process described can be represented graphically in a simplified form as follows:
+
+![Image](https://papys.asderix.com/img/Papys_Doku-OIDC-Flows-ClientCredential-Flow.png)
 
 ### Prerequisites
+You need an installed Keycloak realm and a client.
 
 ### Authentication
+Tbd.
+
+For this example to work, it is necessary that Keycloak is configured correctly. The following overview shows the necessary configuration:
+
+Tbd.
+\
+
+Explanations:
+Tbd.
 
 ### Authorization
+Tbd.
+
+## Mixed usage
+There are use cases for APIs in which you want to offer both authentication methods. Please note the technical differences between Authorization Code Flow and Client Credential Flow. In the second case, you have an application as a registered entity, in the first case a specific user. Not all use cases are suitable for offering both methods at the same time. There are certainly more use cases in which there are endpoints only for ACF and endpoints only for CCF (e.g. for automated tasks). In such cases, you can simply use a different hook for each route. If you want to support both methods simultaneously for a route, you can combine the two hooks of ACF and CCF using the AnyOfHook. Pay attention to the configuration of the groups in Keycloak for the users and clients if you then want to supplement this hook with an authorization hook. These must match. Here is a concrete example with ACF and CCF for different routes and an AnyOfHook for a route with both methods.
+
+Tbd.
