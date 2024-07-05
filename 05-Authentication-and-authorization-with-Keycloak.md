@@ -259,7 +259,7 @@ The Client Credential Flow (CCF) is very different from the Authentication Code 
 You need an installed Keycloak realm and a client.
 
 ### Authentication and authorization
-Tbd.
+Authentication and Authorization are basically set up in the same way as in the Authorization Code Flow. That is why we are combining the two here. You define the corresponding configurations with the factory and then receive a hook that you can use in the desired routes. If you also need authorization in addition to authentication, you can configure this in the same way as the Authorization Code Flow with the AuthorizationHook and link this hook to the AuthorizationHook. The following code example shows these options:
 
 ```python
 import papys.core as papys
@@ -316,11 +316,14 @@ dev_server.run(test_app)
 
 For this example to work, it is necessary that Keycloak is configured correctly. The following overview shows the necessary configuration:
 
-Tbd.
+![Image](https://papys.asderix.com/img/Papys_Doku-OIDC-Flows-CCF-KcConfig.png)
 
 
 Explanations:
-Tbd.
+1. In the client detail configuration, go to the "Settings" tab and scroll to the "Capability Config" section. Make sure that the option "Service account roles" is activated. This will activate the client credential flow in Keycloak.The following settings (2-4) are only necessary if you need authorization in addition to authentication.
+2.Make sure that the "Add to token introspection" option is activated in the mapping so that the group information is included in the token validation response. You can find instructions on how to access this screen in the Authentication Code Flow documentation.
+3. I mentioned at the beginning that Keycloak also technically creates a user for the client in the case of the client credentials flow. Here we are again. To assign a group to a client in the same way as for a user, you need to click on the link at the top of the "Service account roles" tab. This is called "service-account-your_client_id". This link takes you to the user mask.
+4. Go to the "Groups" tab to assign the desired groups to the user associated with the client.
 
 ## Mixed usage
 There are use cases for APIs in which you want to offer both authentication methods. Please note the technical differences between Authorization Code Flow and Client Credential Flow. In the second case, you have an application as a registered entity, in the first case a specific user. Not all use cases are suitable for offering both methods at the same time. There are certainly more use cases in which there are endpoints only for ACF and endpoints only for CCF (e.g. for automated tasks). In such cases, you can simply use a different hook for each route. If you want to support both methods simultaneously for a route, you can combine the two hooks of ACF and CCF using the AnyOfHook. Pay attention to the configuration of the groups in Keycloak for the users and clients if you then want to supplement this hook with an authorization hook. These must match. Here is a concrete example with ACF and CCF for different routes and an AnyOfHook for a route with both methods.
