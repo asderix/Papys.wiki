@@ -313,6 +313,33 @@ def test_app(env, func):
 dev_server.run(test_app)
 
 ```
+To test the example above, you must first obtain a token directly from Keycloak and then send the access token in the Authorization header as a bearer token. You can do this with cURL as follows:
+
+```bash
+curl --location 'https://{your-keycloak-host.com}/auth/realms/{your-realm-name}/protocol/openid-connect/token' \
+--header 'Content-Type: application/x-www-form-urlencoded' \
+--data-urlencode 'client_id={your-client-id}' \
+--data-urlencode 'client_secret={your-client-secret}' \
+--data-urlencode 'grant_type=client_credentials'
+```
+This returns you something like this:
+```json
+{
+    "access_token": "the-access-token...",
+    "expires_in": 300,
+    "refresh_expires_in": 0,
+    "token_type": "Bearer",
+    "not-before-policy": 0,
+    "scope": "profile email"
+}
+```
+
+Not all values have to be identical, this depends on the settings in Keycloak. The "access_token" attribute is important. You can now use this to make the call to the Papys backend:
+
+```bash
+curl --location 'http://localhost:8000/auth' \
+--header 'Authorization: Bearer the-access-token...'
+```
 
 For this example to work, it is necessary that Keycloak is configured correctly. The following overview shows the necessary configuration:
 
