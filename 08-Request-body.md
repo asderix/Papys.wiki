@@ -40,6 +40,9 @@ Reminder: A request object is created for each client request. This is passed to
 * http_sec_fetch_user
 * http_priority
 * user_info
+* authentication_method
+* authorization_header
+* get_bearer_token (method)
 
 The other most important of these are documented elsewhere.
 
