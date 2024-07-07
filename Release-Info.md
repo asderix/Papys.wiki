@@ -1,7 +1,10 @@
 # Release information
-## 0.4.0 - Coming soon
+## 0.5.0 - Coming soon
+* New simple ApiKey mechanism to use a simple ApiKey authentication and authorization for internal usage.
+
+## 0.4.0 - 2024/07/07
 * Authorization: Client Credential Flow (M2M) for Keycloak adapter.
-* New AnyOf-Hook. Allows to combine Hooks in a way that only one Hook must be successful.
+* New KcAcfCcfSwitchHook. Allows to combine Authorization Code Flow and Client Credential Flow for one route.
 * New authorization_header property and method get_bearer_token of Request class.
 
 ## 0.3.0 - 2024/07/02
