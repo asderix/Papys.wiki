@@ -354,4 +354,70 @@ Explanations:
 ## Mixed usage
 There are use cases for APIs in which you want to offer both authentication methods. Please note the technical differences between Authorization Code Flow and Client Credential Flow. In the second case, you have an application as a registered entity, in the first case a specific user. Not all use cases are suitable for offering both methods at the same time. There are certainly more use cases in which there are endpoints only for ACF and endpoints only for CCF (e.g. for automated tasks). In such cases, you can simply use a different hook for each route. If you want to support both methods simultaneously for a route, you can combine the two hooks of ACF and CCF using the KcAcfCcfSwitchHook. Pay attention to the configuration of the groups in Keycloak for the users and clients if you then want to supplement this hook with an authorization hook. These must match. It is important to recognize that the user info is different for the two procedures. If you access the user info from the request in the mixed procedure, you must therefore know which procedure was used to authenticate the user/client. For this purpose, the KcAcfCcfSwitchHook set the request property "authentication_method". Authentication Code Flow results in the entry "KcAccf" and Client Credential Flow results in the entry "KcCcf". Based on this information, you know which object you receive in the user_info property. Here is a concrete example with a KcAcfCcfSwitchHook for a route using both methods.
 
-Tbd.
+```python
+import papys.core as papys
+import papys.server as dev_server
+from papys.route import PRoute as R
+from papys.actions.core import PAction as A
+from papys.actions.statics import StaticJsonAction as JsonA
+from papys.http_methods import GET
+from papys.security import KcOidcCcfFactory, KcOidcAcfFactory
+from papys.security_hooks import KcAcfCcfSwitchHook
+
+with KcOidcAcfFactory() as acf:
+    acf.server_host = "http://localhost:8000"
+    acf.auth_url = "https://your-keycloak-host.com/auth/realms/"
+    acf.client_id = "your-client-id"
+    acf.client_secret = "your-client-secret"
+    acf.realm = "your-realm-name"
+    acf.app_redirect_url = "http://localhost:8000/acf"
+    acf.redirect_to_login = True
+
+acf_guard = acf.get_route_guard_hook()
+
+with KcOidcCcfFactory() as ccf:
+    ccf.auth_url = "https://lemur-8.cloud-iam.com/auth/realms/"
+    ccf.realm = "your-realm-name"
+    ccf.client_id = "your-client-id"
+    ccf.client_secret = "your-client-secret"
+
+ccf_guard = ccf.get_route_guard_hook()
+
+mixed_guard = KcAcfCcfSwitchHook(acfHook=acf_guard, ccfHook=ccf_guard)
+
+
+# Test with a user via Authentication Code Flow:
+acf_route = R("/acf", acf_guard) >> [
+    (
+        GET,
+        JsonA(
+            "Authorization Code Flow Protected", {"message": "User is authenticated."}
+        ),
+    )
+]
+
+# Test with a client via Client Code Flow:
+ccf_route = R("/ccf", ccf_guard) >> [
+    (GET, JsonA("Client Code Flow Protected", {"message": "Client is authenticated."}))
+]
+
+# Test with a user (ACF) and a client (CCF):
+mixed_route = R("/mixed", mixed_guard) >> [
+    (
+        GET,
+        JsonA("Mixed Protected Route", {"message": "User or Client is authenticated."}),
+    )
+]
+
+papys.add_route(acf_route)
+papys.add_route(ccf_route)
+papys.add_route(mixed_route)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
+
+```
