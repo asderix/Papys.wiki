@@ -421,3 +421,95 @@ def test_app(env, func):
 dev_server.run(test_app)
 
 ```
+# A simple ApiKey-Authorization
+In order to implement a zero trust approach in an internal network, it is sometimes sufficient for a client to be authenticated using an ApiKey. The ApiKey must be securely exchanged and stored. Papys provides a simple way to protect the application or individual routes using an ApiKey. Only use this approach in protected environments. The mechanics are the same as for the OICD Keycloak adapter. You use the factory to create the configuration and then receive a hook that you can use for the required routes. As with the Keycloak adapters, you can also add an authorization hook to this hook, which enables a role-based authorization check. Here is an example with the standard configuration:
+
+```python
+import papys.core as papys
+import papys.server as dev_server
+from papys.route import PRoute as R
+from papys.actions.core import PAction as A
+from papys.actions.statics import StaticJsonAction as JsonA
+from papys.http_methods import GET
+from papys.security import ApiKeyAuthentificationFactory, ApiKey
+from papys.security_hooks import UserInfoAuthorizationHook
+
+
+with ApiKeyAuthentificationFactory() as apikey:
+    apikey.add_key(
+        ApiKey(
+            key="GrphiE5A0lmB4Ap68OwuprPDhovOYVYUTIGx52EBT3LGI5UWR1waLIwvmT9lDrzMAmy",
+            groups=["/admin"],
+        )
+    )
+    apikey.add_key(
+        ApiKey(
+            key="NoGrphiE5A0lmB4Ap68OwuprPDhovOYVYUTIGx52EBT3LGI5UWR1waLIwvmT9lDrzMA"
+        )
+    )
+
+apikey_guard = apikey.get_route_guard_hook()
+
+auth_hook = UserInfoAuthorizationHook()
+auth_hook.GET_groups = {"/admin"}
+
+apikey_guard >> auth_hook
+
+# Test with query parameter without groups
+# Test with authentication header without groups
+route1 = R("/api-key-only", apikey.get_route_guard_hook()) >> [
+    (
+        GET,
+        JsonA("ApiKey protected", {"message": "Client is authenticated."}),
+    )
+]
+
+# Test with query parameter with groups
+# Test with authentication header with groups
+route2 = R("/api-key-groups", apikey_guard) >> [
+    (
+        GET,
+        JsonA(
+            "ApiKey protected with authorization",
+            {"message": "Client is authenticated and authorized."},
+        ),
+    )
+]
+
+papys.add_route(route1)
+papys.add_route(route2)
+
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
+
+```
+
+You can transmit the ApiKey in two ways: Query parameter or http header. The default values are:
+- Query parameter: apiKey. E.g. ?apiKey=abcd
+- http header: Authorization. E.g. Authorization abcd
+
+Of course, you have the configuration option to parameterize these and other values. Here is a code excerpt with the complete configuration options:
+
+```python
+with ApiKeyAuthentificationFactory() as apikey:
+    apikey.api_key_header_name = "Authorization" #Header
+    apikey.api_key_qp_name = "myApiKey" # Query-Parameter
+    apikey.user_info_group_attribute_name = "groups" # Name of the role attribut in user_info. Default: roles
+    apikey.add_key(
+        ApiKey(
+            key="GrphiE5A0lmB4Ap68OwuprPDhovOYVYUTIGx52EBT3LGI5UWR1waLIwvmT9lDrzMAmy",
+            groups=["/admin"],
+        )
+    )
+    apikey.add_key(
+        ApiKey(
+            key="NoGrphiE5A0lmB4Ap68OwuprPDhovOYVYUTIGx52EBT3LGI5UWR1waLIwvmT9lDrzMA"
+        )
+    )
+```
+
+This option also allows you to access the user_info object of Request. It contains the two attributes: api_key with the ApiKey and "roles" with the groups. The specific name of the second attribute depends on your settings. The default is "roles".
