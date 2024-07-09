@@ -171,7 +171,7 @@ from papys.actions.statics import StaticJsonAction as JsonA
 from papys.http_methods import GET
 from papys.security import KcOidcAcfFactory
 from papys.request_response import Request, Response
-from papys.security_hooks import KcOidcAcfAuthorizationHook
+from papys.security_hooks import UserInfoAuthorizationHook
 
 
 with KcOidcAcfFactory() as oidc:
@@ -184,7 +184,7 @@ with KcOidcAcfFactory() as oidc:
 
 oidc_guard = oidc.get_route_guard_hook()
 
-auth_hook = KcOidcAcfAuthorizationHook()
+auth_hook = UserInfoAuthorizationHook()
 auth_hook.type = "allow"
 auth_hook.GET_groups = {"/normal-users"}
 
@@ -235,7 +235,7 @@ Finally, you will find an example code sniped with all configuration options bel
 
 ```python
 
-auth_hook = KcOidcAcfAuthorizationHook()
+auth_hook = UserInfoAuthorizationHook()
 auth_hook.type = "allow"
 # auth_hook.type = "deny"
 auth_hook.GET_groups = {"/read-users", "other-group"}
@@ -269,7 +269,7 @@ from papys.actions.core import PAction as A
 from papys.actions.statics import StaticJsonAction as JsonA
 from papys.http_methods import GET
 from papys.security import KcOidcCcfFactory
-from papys.security_hooks import KcOidcAcfAuthorizationHook
+from papys.security_hooks import UserInfoAuthorizationHook
 
 
 with KcOidcCcfFactory() as oidc:
