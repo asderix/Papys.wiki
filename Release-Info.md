@@ -1,5 +1,8 @@
 # Release information
-## 0.5.0 - Coming soon
+## 0.6.0 - 2024/08/28
+* New decorator for action function/method, papys_action.
+
+## 0.5.0 - 2024/07/09
 * New simple ApiKey mechanism to use a simple ApiKey authentication and authorization for internal usage.
 
 ## 0.4.0 - 2024/07/07
