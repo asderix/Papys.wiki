@@ -102,9 +102,36 @@ dev_server.run()
 
 ```
 # Easy example
-The following is a minimalist example of the use of papys_action:
+The following is a minimalist example of the use of papys_action. Only one parameter is used and all options are default:
 
 ```python
+import papys.core as papys
+import papys.server as dev_server
+from papys.route import PRoute as R
+from papys.actions.core import PAction as A
+from papys.http_methods import GET
+from papys.actions.decorators import papys_action
+
+
+@papys_action(
+    param={
+        "id": "my_id",
+    },
+)
+def deco_test(id: str):
+    return {
+        "id": id,
+    }
+
+
+route = R("/deco-test/{my_id}") >> [
+    (GET, A("Test Decorator", deco_test)),
+]
+
+papys.add_route(route)
+
+
+dev_server.run()
 
 ```
 
