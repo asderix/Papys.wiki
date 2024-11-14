@@ -339,3 +339,32 @@ def test_app(env, func):
 dev_server.run(test_app)
 
 ```
+
+## Keycloak Management
+Papys currently offers three actions that enable user management in Keycloak. This makes it easy for you to create a new user, change the password and delete the user. This means that you can easily offer your own flow and GUI for the user for these actions.
+
+### KcAddUserAction
+This action creates a user in Keycloak from the information in the body of the request. The action logs in to Keycloak as a client using the client credential flow. The access data is to be passed to the action as a parameter. Make sure that the client used in Keycloak has the necessary rights to create a user. Use this action with a POST or PUT (not recommended) request. Send a JSON body with at least the following attributes:
+
+```json
+{
+    "username": "<username>",
+    "email: "<email address>",
+    "password: "<password"
+}
+```
+
+### KcChangePwAction
+This action change the password of a user. You must use a Keycloak authentication hook and the user must be logged in accordingly (recommended). A user can only change their own password. This action reads the calling user from the req.process_data dictionary. The action logs in to Keycloak as a client using the client credential flow. The access data is to be passed to the action as a parameter. Make sure that the client used in Keycloak has the necessary rights to change a user password. Use this action with a PUT or POST (not recommended) request. Send a JSON body with at least the following attribute:
+
+```json
+{
+    "password: "<password"
+}
+```
+
+### KcDeleteUserAction
+This action delete a user. You must use a Keycloak authentication hook and the user must be logged in accordingly (recommended). A user can only delete himself. This action reads the calling user from the req.process_data dictionary. The action logs in to Keycloak as a client using the client credential flow. The access data is to be passed to the action as a parameter. Make sure that the client used in Keycloak has the necessary rights to delete a user.
+
+### Full example
+Coming soon.
