@@ -367,4 +367,86 @@ This action change the password of a user. You must use a Keycloak authenticatio
 This action delete a user. You must use a Keycloak authentication hook and the user must be logged in accordingly (recommended). A user can only delete himself. This action reads the calling user from the req.process_data dictionary. The action logs in to Keycloak as a client using the client credential flow. The access data is to be passed to the action as a parameter. Make sure that the client used in Keycloak has the necessary rights to delete a user.
 
 ### Full example
-Coming soon.
+The following is a complete example that shows how to use all three actions. As always, don't store credentials in code.
+
+```python
+import papys.core as papys
+import papys.server as dev_server
+from papys.route import PRoute as R
+from papys.http_methods import POST, PUT, DELETE
+from papys.actions.keycloak_admin import KcAddUserAction as AddUser
+from papys.actions.keycloak_admin import KcChangePwAction as ChangePw
+from papys.actions.keycloak_admin import KcDeleteUserAction as DeleteUser
+from papys.security import KcOidcAcfFactory
+
+
+with KcOidcAcfFactory() as oidc:
+    oidc.server_host = "https://example.com"
+    oidc.callback_path = "/callback"
+    oidc.login_path = "/login"
+    oidc.logout_path = "/logout"
+    oidc.auth_url = "https://your-keycloak.com/auth/realms/"
+    oidc.client_id = "your-client-id"
+    oidc.client_secret = "your-client-secret"
+    oidc.realm = "your-realm"
+    oidc.redirect_to_login = True
+    oidc.app_redirect_url = "https://example.com"
+
+oidc_guard = oidc.get_route_guard_hook()
+
+addUserRoute = R("/user") >> [
+    (
+        POST,
+        AddUser(
+            "AddUser",
+            {
+                "client_id": "your-client-id",
+                "client_secret": "your-client-secret",
+                "realm": "papys-test",
+                "kc_host": "https://your-keycloak-host.com",
+            },
+        ),
+    )
+]
+
+changePwRoute = R("/user/pw", oidc_guard) >> [
+    (
+        PUT,
+        ChangePw(
+            "ChangeMyPw",
+            {
+                "client_id": "your-client-id",
+                "client_secret": "your-client-secret",
+                "realm": "papys-test",
+                "kc_host": "https://your-keycloak-host.com",
+            },
+        ),
+    )
+]
+
+deleteUserRoute = R("/user/delete", oidc_guard) >> [
+    (
+        DELETE,
+        DeleteUser(
+            "DeleteUser",
+            {
+                "client_id": "your-client-id",
+                "client_secret": "your-client-secret",
+                "realm": "papys-test",
+                "kc_host": "https://your-keycloak-host.com",
+            },
+        ),
+    )
+]
+
+papys.add_route(addUserRoute)
+papys.add_route(changePwRoute)
+papys.add_route(deleteUserRoute)
+
+def test_app(env, func):
+    return papys.app(env, func)
+
+
+dev_server.run(test_app)
+
+```
