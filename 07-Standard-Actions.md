@@ -349,8 +349,8 @@ This action creates a user in Keycloak from the information in the body of the r
 ```json
 {
     "username": "<username>",
-    "email: "<email address>",
-    "password: "<password"
+    "email": "<email address>",
+    "password": "<password"
 }
 ```
 
@@ -359,7 +359,7 @@ This action change the password of a user. You must use a Keycloak authenticatio
 
 ```json
 {
-    "password: "<password"
+    "password": "<password"
 }
 ```
 
