@@ -473,7 +473,7 @@ curl --location --request PUT 'http://localhost:8000/user/pw' \
 --header 'Content-Type: application/json' \
 --header 'Cookie: access_token=YOUR-ACCESS-TOKEN' \
 --data '{
-    "password": "1234568"
+    "password": "The_new_secure_Password"
 }'
 ```
 
