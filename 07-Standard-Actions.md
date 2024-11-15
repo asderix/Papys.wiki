@@ -450,3 +450,36 @@ def test_app(env, func):
 dev_server.run(test_app)
 
 ```
+
+You can check this API with the following API calls:
+
+Add user:
+
+```bash
+curl --location 'http://localhost:8000/user' \
+--header 'Content-Type: application/json' \
+--header 'Cookie: access_token=YOUR-ACCESS-TOKEN' \
+--data-raw '{
+    "username": "the-username",
+    "email": "info@example.com",
+    "password": "The_secure_Password"
+}'
+```
+
+Change password:
+
+```bash
+curl --location --request PUT 'http://localhost:8000/user/pw' \
+--header 'Content-Type: application/json' \
+--header 'Cookie: access_token=YOUR-ACCESS-TOKEN' \
+--data '{
+    "password": "1234568"
+}'
+```
+
+Delete user:
+
+```bash
+curl --location --request DELETE 'http://localhost:8000/user/delete' \
+--header 'Cookie: access_token=YOUR-ACCESS-TOKEN'
+```
