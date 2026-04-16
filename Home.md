@@ -1,3 +1,5 @@
+# **!! This repository has been archived and is no longer maintained !!**
+
 # Welcome!
 Rest-APIs as DAG is an approach in which the sequence of a request up to the response is described declaratively as a graph (hence Directed Acyclic Graph).
 
